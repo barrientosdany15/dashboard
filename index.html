@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Ventas Música</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #050510;
+      color: #e0e0ff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #050510 0%, #111133 40%, #1a0033 100%);
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+      border: 1px solid rgba(0, 255, 255, 0.4);
+    }
+    h1 {
+      text-align: center;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
+      margin-bottom: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+      padding-bottom: 10px;
+    }
+    .controls label {
+      font-size: 14px;
+      color: #ffea00;
+    }
+    select {
+      background: #050510;
+      color: #e0e0ff;
+      border: 1px solid #00ffff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      outline: none;
+    }
+    select:focus {
+      box-shadow: 0 0 8px #00ffff;
+    }
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      padding: 10px 15px;
+      border: 1px solid rgba(255, 0, 255, 0.5);
+      box-shadow: 0 0 18px rgba(255, 0, 255, 0.35);
+    }
+    .card h2 {
+      font-size: 16px;
+      color: #ff6ec7;
+      margin-top: 0;
+      text-shadow: 0 0 8px #ff00ff;
+    }
+    canvas {
+      width: 100% !important;
+      height: 260px !important;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    th {
+      color: #00ffff;
+    }
+    tbody tr:hover {
+      background: rgba(0, 255, 255, 0.07);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 255, 255, 0.16);
+      border: 1px solid rgba(0, 255, 255, 0.5);
+      font-size: 11px;
+      color: #ffea00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Dashboard Ventas Música</h1>
+
+    <div class="controls">
+      <label for="productoSelect">Filtrar por producto:</label>
+      <select id="productoSelect">
+        <option value="__all__">Todos los productos</option>
+      </select>
+      <span class="badge" id="resumenBadge"></span>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h2>Ventas por mes</h2>
+        <canvas id="chartMes"></canvas>
+      </div>
+      <div class="card">
+        <h2>Top productos (según filtro)</h2>
+        <canvas id="chartProducto"></canvas>
+      </div>
+      <div class="card">
+        <h2>Tabla de datos (según filtro)</h2>
+        <table id="tablaDatos">
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th>Producto</th>
+              <th>Ventas</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const DATA = [{"Mes": "Enero", "Producto": "BeatWave Exclusive", "Ventas": 99}, {"Mes": "Enero", "Producto": "Sound Horizon Collection", "Ventas": 129}, {"Mes": "Enero", "Producto": "Pro Loop Kit Vol.1", "Ventas": 111}, {"Mes": "Enero", "Producto": "Mix Master Pro", "Ventas": 42}, {"Mes": "Enero", "Producto": "Crystal Mastering", "Ventas": 45}, {"Mes": "Enero", "Producto": "Custom Beat Deluxe", "Ventas": 41}, {"Mes": "Enero", "Producto": "Music Vibes Tee", "Ventas": 176}, {"Mes": "Enero", "Producto": "Bass Drop Hoodie", "Ventas": 92}, {"Mes": "Enero", "Producto": "Retro Sound Poster", "Ventas": 162}, {"Mes": "Enero", "Producto": "Live Session Pass", "Ventas": 174}, {"Mes": "Enero", "Producto": "Artist Backstage Experience", "Ventas": 160}, {"Mes": "Enero", "Producto": "Beatmaking Workshop", "Ventas": 166}, {"Mes": "Enero", "Producto": "Songwriter Pack", "Ventas": 19}, {"Mes": "Enero", "Producto": "Vocal Recording Service", "Ventas": 131}, {"Mes": "Enero", "Producto": "Cover Art Pro", "Ventas": 21}, {"Mes": "Febrero", "Producto": "BeatWave Exclusive", "Ventas": 96}, {"Mes": "Febrero", "Producto": "Sound Horizon Collection", "Ventas": 163}, {"Mes": "Febrero", "Producto": "Pro Loop Kit Vol.1", "Ventas": 157}, {"Mes": "Febrero", "Producto": "Mix Master Pro", "Ventas": 77}, {"Mes": "Febrero", "Producto": "Crystal Mastering", "Ventas": 174}, {"Mes": "Febrero", "Producto": "Custom Beat Deluxe", "Ventas": 45}, {"Mes": "Febrero", "Producto": "Music Vibes Tee", "Ventas": 161}, {"Mes": "Febrero", "Producto": "Bass Drop Hoodie", "Ventas": 36}, {"Mes": "Febrero", "Producto": "Retro Sound Poster", "Ventas": 52}, {"Mes": "Febrero", "Producto": "Live Session Pass", "Ventas": 26}, {"Mes": "Febrero", "Producto": "Artist Backstage Experience", "Ventas": 154}, {"Mes": "Febrero", "Producto": "Beatmaking Workshop", "Ventas": 167}, {"Mes": "Febrero", "Producto": "Songwriter Pack", "Ventas": 161}, {"Mes": "Febrero", "Producto": "Vocal Recording Service", "Ventas": 178}, {"Mes": "Febrero", "Producto": "Cover Art Pro", "Ventas": 50}, {"Mes": "Marzo", "Producto": "BeatWave Exclusive", "Ventas": 141}, {"Mes": "Marzo", "Producto": "Sound Horizon Collection", "Ventas": 128}, {"Mes": "Marzo", "Producto": "Pro Loop Kit Vol.1", "Ventas": 40}, {"Mes": "Marzo", "Producto": "Mix Master Pro", "Ventas": 182}, {"Mes": "Marzo", "Producto": "Crystal Mastering", "Ventas": 198}, {"Mes": "Marzo", "Producto": "Custom Beat Deluxe", "Ventas": 171}, {"Mes": "Marzo", "Producto": "Music Vibes Tee", "Ventas": 21}, {"Mes": "Marzo", "Producto": "Bass Drop Hoodie", "Ventas": 85}, {"Mes": "Marzo", "Producto": "Retro Sound Poster", "Ventas": 24}, {"Mes": "Marzo", "Producto": "Live Session Pass", "Ventas": 92}, {"Mes": "Marzo", "Producto": "Artist Backstage Experience", "Ventas": 18}, {"Mes": "Marzo", "Producto": "Beatmaking Workshop", "Ventas": 110}, {"Mes": "Marzo", "Producto": "Songwriter Pack", "Ventas": 13}, {"Mes": "Marzo", "Producto": "Vocal Recording Service", "Ventas": 127}, {"Mes": "Marzo", "Producto": "Cover Art Pro", "Ventas": 151}, {"Mes": "Abril", "Producto": "BeatWave Exclusive", "Ventas": 94}, {"Mes": "Abril", "Producto": "Sound Horizon Collection", "Ventas": 44}, {"Mes": "Abril", "Producto": "Pro Loop Kit Vol.1", "Ventas": 156}, {"Mes": "Abril", "Producto": "Mix Master Pro", "Ventas": 88}, {"Mes": "Abril", "Producto": "Crystal Mastering", "Ventas": 15}, {"Mes": "Abril", "Producto": "Custom Beat Deluxe", "Ventas": 43}, {"Mes": "Abril", "Producto": "Music Vibes Tee", "Ventas": 179}, {"Mes": "Abril", "Producto": "Bass Drop Hoodie", "Ventas": 12}, {"Mes": "Abril", "Producto": "Retro Sound Poster", "Ventas": 155}, {"Mes": "Abril", "Producto": "Live Session Pass", "Ventas": 37}, {"Mes": "Abril", "Producto": "Artist Backstage Experience", "Ventas": 177}, {"Mes": "Abril", "Producto": "Beatmaking Workshop", "Ventas": 22}, {"Mes": "Abril", "Producto": "Songwriter Pack", "Ventas": 114}, {"Mes": "Abril", "Producto": "Vocal Recording Service", "Ventas": 79}, {"Mes": "Abril", "Producto": "Cover Art Pro", "Ventas": 141}, {"Mes": "Mayo", "Producto": "BeatWave Exclusive", "Ventas": 45}, {"Mes": "Mayo", "Producto": "Sound Horizon Collection", "Ventas": 63}, {"Mes": "Mayo", "Producto": "Pro Loop Kit Vol.1", "Ventas": 164}, {"Mes": "Mayo", "Producto": "Mix Master Pro", "Ventas": 111}, {"Mes": "Mayo", "Producto": "Crystal Mastering", "Ventas": 51}, {"Mes": "Mayo", "Producto": "Custom Beat Deluxe", "Ventas": 150}, {"Mes": "Mayo", "Producto": "Music Vibes Tee", "Ventas": 165}, {"Mes": "Mayo", "Producto": "Bass Drop Hoodie", "Ventas": 178}, {"Mes": "Mayo", "Producto": "Retro Sound Poster", "Ventas": 117}, {"Mes": "Mayo", "Producto": "Live Session Pass", "Ventas": 102}, {"Mes": "Mayo", "Producto": "Artist Backstage Experience", "Ventas": 81}, {"Mes": "Mayo", "Producto": "Beatmaking Workshop", "Ventas": 139}, {"Mes": "Mayo", "Producto": "Songwriter Pack", "Ventas": 96}, {"Mes": "Mayo", "Producto": "Vocal Recording Service", "Ventas": 18}, {"Mes": "Mayo", "Producto": "Cover Art Pro", "Ventas": 62}, {"Mes": "Junio", "Producto": "BeatWave Exclusive", "Ventas": 80}, {"Mes": "Junio", "Producto": "Sound Horizon Collection", "Ventas": 44}, {"Mes": "Junio", "Producto": "Pro Loop Kit Vol.1", "Ventas": 31}, {"Mes": "Junio", "Producto": "Mix Master Pro", "Ventas": 192}, {"Mes": "Junio", "Producto": "Crystal Mastering", "Ventas": 16}, {"Mes": "Junio", "Producto": "Custom Beat Deluxe", "Ventas": 126}, {"Mes": "Junio", "Producto": "Music Vibes Tee", "Ventas": 14}, {"Mes": "Junio", "Producto": "Bass Drop Hoodie", "Ventas": 183}, {"Mes": "Junio", "Producto": "Retro Sound Poster", "Ventas": 52}, {"Mes": "Junio", "Producto": "Live Session Pass", "Ventas": 174}, {"Mes": "Junio", "Producto": "Artist Backstage Experience", "Ventas": 94}, {"Mes": "Junio", "Producto": "Beatmaking Workshop", "Ventas": 115}, {"Mes": "Junio", "Producto": "Songwriter Pack", "Ventas": 117}, {"Mes": "Junio", "Producto": "Vocal Recording Service", "Ventas": 163}, {"Mes": "Junio", "Producto": "Cover Art Pro", "Ventas": 136}, {"Mes": "Julio", "Producto": "BeatWave Exclusive", "Ventas": 23}, {"Mes": "Julio", "Producto": "Sound Horizon Collection", "Ventas": 56}, {"Mes": "Julio", "Producto": "Pro Loop Kit Vol.1", "Ventas": 74}, {"Mes": "Julio", "Producto": "Mix Master Pro", "Ventas": 20}, {"Mes": "Julio", "Producto": "Crystal Mastering", "Ventas": 149}, {"Mes": "Julio", "Producto": "Custom Beat Deluxe", "Ventas": 92}, {"Mes": "Julio", "Producto": "Music Vibes Tee", "Ventas": 68}, {"Mes": "Julio", "Producto": "Bass Drop Hoodie", "Ventas": 154}, {"Mes": "Julio", "Producto": "Retro Sound Poster", "Ventas": 159}, {"Mes": "Julio", "Producto": "Live Session Pass", "Ventas": 33}, {"Mes": "Julio", "Producto": "Artist Backstage Experience", "Ventas": 108}, {"Mes": "Julio", "Producto": "Beatmaking Workshop", "Ventas": 194}, {"Mes": "Julio", "Producto": "Songwriter Pack", "Ventas": 144}, {"Mes": "Julio", "Producto": "Vocal Recording Service", "Ventas": 170}, {"Mes": "Julio", "Producto": "Cover Art Pro", "Ventas": 73}, {"Mes": "Agosto", "Producto": "BeatWave Exclusive", "Ventas": 88}, {"Mes": "Agosto", "Producto": "Sound Horizon Collection", "Ventas": 27}, {"Mes": "Agosto", "Producto": "Pro Loop Kit Vol.1", "Ventas": 59}, {"Mes": "Agosto", "Producto": "Mix Master Pro", "Ventas": 158}, {"Mes": "Agosto", "Producto": "Crystal Mastering", "Ventas": 51}, {"Mes": "Agosto", "Producto": "Custom Beat Deluxe", "Ventas": 169}, {"Mes": "Agosto", "Producto": "Music Vibes Tee", "Ventas": 109}, {"Mes": "Agosto", "Producto": "Bass Drop Hoodie", "Ventas": 46}, {"Mes": "Agosto", "Producto": "Retro Sound Poster", "Ventas": 197}, {"Mes": "Agosto", "Producto": "Live Session Pass", "Ventas": 44}, {"Mes": "Agosto", "Producto": "Artist Backstage Experience", "Ventas": 180}, {"Mes": "Agosto", "Producto": "Beatmaking Workshop", "Ventas": 123}, {"Mes": "Agosto", "Producto": "Songwriter Pack", "Ventas": 194}, {"Mes": "Agosto", "Producto": "Vocal Recording Service", "Ventas": 151}, {"Mes": "Agosto", "Producto": "Cover Art Pro", "Ventas": 76}, {"Mes": "Septiembre", "Producto": "BeatWave Exclusive", "Ventas": 69}, {"Mes": "Septiembre", "Producto": "Sound Horizon Collection", "Ventas": 24}, {"Mes": "Septiembre", "Producto": "Pro Loop Kit Vol.1", "Ventas": 62}, {"Mes": "Septiembre", "Producto": "Mix Master Pro", "Ventas": 144}, {"Mes": "Septiembre", "Producto": "Crystal Mastering", "Ventas": 78}, {"Mes": "Septiembre", "Producto": "Custom Beat Deluxe", "Ventas": 164}, {"Mes": "Septiembre", "Producto": "Music Vibes Tee", "Ventas": 37}, {"Mes": "Septiembre", "Producto": "Bass Drop Hoodie", "Ventas": 49}, {"Mes": "Septiembre", "Producto": "Retro Sound Poster", "Ventas": 157}, {"Mes": "Septiembre", "Producto": "Live Session Pass", "Ventas": 156}, {"Mes": "Septiembre", "Producto": "Artist Backstage Experience", "Ventas": 18}, {"Mes": "Septiembre", "Producto": "Beatmaking Workshop", "Ventas": 95}, {"Mes": "Septiembre", "Producto": "Songwriter Pack", "Ventas": 78}, {"Mes": "Septiembre", "Producto": "Vocal Recording Service", "Ventas": 103}, {"Mes": "Septiembre", "Producto": "Cover Art Pro", "Ventas": 25}, {"Mes": "Octubre", "Producto": "BeatWave Exclusive", "Ventas": 189}, {"Mes": "Octubre", "Producto": "Sound Horizon Collection", "Ventas": 108}, {"Mes": "Octubre", "Producto": "Pro Loop Kit Vol.1", "Ventas": 158}, {"Mes": "Octubre", "Producto": "Mix Master Pro", "Ventas": 39}, {"Mes": "Octubre", "Producto": "Crystal Mastering", "Ventas": 195}, {"Mes": "Octubre", "Producto": "Custom Beat Deluxe", "Ventas": 37}, {"Mes": "Octubre", "Producto": "Music Vibes Tee", "Ventas": 118}, {"Mes": "Octubre", "Producto": "Bass Drop Hoodie", "Ventas": 169}, {"Mes": "Octubre", "Producto": "Retro Sound Poster", "Ventas": 184}, {"Mes": "Octubre", "Producto": "Live Session Pass", "Ventas": 151}, {"Mes": "Octubre", "Producto": "Artist Backstage Experience", "Ventas": 152}, {"Mes": "Octubre", "Producto": "Beatmaking Workshop", "Ventas": 53}, {"Mes": "Octubre", "Producto": "Songwriter Pack", "Ventas": 109}, {"Mes": "Octubre", "Producto": "Vocal Recording Service", "Ventas": 102}, {"Mes": "Octubre", "Producto": "Cover Art Pro", "Ventas": 124}, {"Mes": "Noviembre", "Producto": "BeatWave Exclusive", "Ventas": 25}, {"Mes": "Noviembre", "Producto": "Sound Horizon Collection", "Ventas": 30}, {"Mes": "Noviembre", "Producto": "Pro Loop Kit Vol.1", "Ventas": 72}, {"Mes": "Noviembre", "Producto": "Mix Master Pro", "Ventas": 98}, {"Mes": "Noviembre", "Producto": "Crystal Mastering", "Ventas": 165}, {"Mes": "Noviembre", "Producto": "Custom Beat Deluxe", "Ventas": 168}, {"Mes": "Noviembre", "Producto": "Music Vibes Tee", "Ventas": 49}, {"Mes": "Noviembre", "Producto": "Bass Drop Hoodie", "Ventas": 187}, {"Mes": "Noviembre", "Producto": "Retro Sound Poster", "Ventas": 24}, {"Mes": "Noviembre", "Producto": "Live Session Pass", "Ventas": 130}, {"Mes": "Noviembre", "Producto": "Artist Backstage Experience", "Ventas": 64}, {"Mes": "Noviembre", "Producto": "Beatmaking Workshop", "Ventas": 143}, {"Mes": "Noviembre", "Producto": "Songwriter Pack", "Ventas": 91}, {"Mes": "Noviembre", "Producto": "Vocal Recording Service", "Ventas": 69}, {"Mes": "Noviembre", "Producto": "Cover Art Pro", "Ventas": 63}, {"Mes": "Diciembre", "Producto": "BeatWave Exclusive", "Ventas": 104}, {"Mes": "Diciembre", "Producto": "Sound Horizon Collection", "Ventas": 50}, {"Mes": "Diciembre", "Producto": "Pro Loop Kit Vol.1", "Ventas": 74}, {"Mes": "Diciembre", "Producto": "Mix Master Pro", "Ventas": 134}, {"Mes": "Diciembre", "Producto": "Crystal Mastering", "Ventas": 124}, {"Mes": "Diciembre", "Producto": "Custom Beat Deluxe", "Ventas": 179}, {"Mes": "Diciembre", "Producto": "Music Vibes Tee", "Ventas": 14}, {"Mes": "Diciembre", "Producto": "Bass Drop Hoodie", "Ventas": 14}, {"Mes": "Diciembre", "Producto": "Retro Sound Poster", "Ventas": 193}, {"Mes": "Diciembre", "Producto": "Live Session Pass", "Ventas": 182}, {"Mes": "Diciembre", "Producto": "Artist Backstage Experience", "Ventas": 95}, {"Mes": "Diciembre", "Producto": "Beatmaking Workshop", "Ventas": 184}, {"Mes": "Diciembre", "Producto": "Songwriter Pack", "Ventas": 196}, {"Mes": "Diciembre", "Producto": "Vocal Recording Service", "Ventas": 102}, {"Mes": "Diciembre", "Producto": "Cover Art Pro", "Ventas": 89}];
+    const PRODUCTOS = ["Artist Backstage Experience", "Bass Drop Hoodie", "BeatWave Exclusive", "Beatmaking Workshop", "Cover Art Pro", "Crystal Mastering", "Custom Beat Deluxe", "Live Session Pass", "Mix Master Pro", "Music Vibes Tee", "Pro Loop Kit Vol.1", "Retro Sound Poster", "Songwriter Pack", "Sound Horizon Collection", "Vocal Recording Service"];
+
+    const selectProducto = document.getElementById('productoSelect');
+    const tablaBody = document.querySelector('#tablaDatos tbody');
+    const resumenBadge = document.getElementById('resumenBadge');
+
+    PRODUCTOS.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = p;
+      selectProducto.appendChild(opt);
+    });
+
+    function filtrarDatos() {
+      const val = selectProducto.value;
+      if (val === '__all__') {
+        return DATA.slice();
+      }
+      return DATA.filter(d => d.Producto === val);
+    }
+
+    function agruparPorMes(datos) {
+      const mapa = {};
+      datos.forEach(d => {
+        const mes = d.Mes;
+        const v = Number(d.Ventas) || 0;
+        if (!mapa[mes]) {
+          mapa[mes] = 0;
+        }
+        mapa[mes] += v;
+      });
+      const etiquetas = Object.keys(mapa);
+      const valores = etiquetas.map(m => mapa[m]);
+      return { etiquetas, valores };
+    }
+
+    function agruparPorProducto(datos) {
+      const mapa = {};
+      datos.forEach(d => {
+        const prod = d.Producto;
+        const v = Number(d.Ventas) || 0;
+        if (!mapa[prod]) {
+          mapa[prod] = 0;
+        }
+        mapa[prod] += v;
+      });
+      const pares = Object.entries(mapa).sort((a, b) => b[1] - a[1]);
+      const etiquetas = pares.map(p => p[0]);
+      const valores = pares.map(p => p[1]);
+      return { etiquetas, valores };
+    }
+
+    const neonColors = [
+      '#00ffff', '#ff00ff', '#39ff14', '#ffea00', '#ff6ec7',
+      '#00b3ff', '#ff3b9d', '#9dff00', '#ffaa00', '#ff4b4b'
+    ];
+
+    const ctxMes = document.getElementById('chartMes').getContext('2d');
+    const ctxProd = document.getElementById('chartProducto').getContext('2d');
+
+    let chartMes;
+    let chartProducto;
+
+    function crearOActualizarCharts() {
+      const datosFiltrados = filtrarDatos();
+      const porMes = agruparPorMes(datosFiltrados);
+      const porProd = agruparPorProducto(datosFiltrados);
+
+      resumenBadge.textContent = 'Registros: ' + datosFiltrados.length + ' | Ventas totales: ' + porMes.valores.reduce((a, b) => a + b, 0);
+
+      if (chartMes) {
+        chartMes.destroy();
+      }
+      chartMes = new Chart(ctxMes, {
+        type: 'bar',
+        data: {
+          labels: porMes.etiquetas,
+          datasets: [{
+            label: 'Ventas',
+            data: porMes.valores,
+            backgroundColor: neonColors,
+            borderColor: '#00ffff',
+            borderWidth: 1.5,
+          }]
+        },
+        options: {
+          plugins: {
+            legend: {
+              labels: { color: '#e0e0ff' }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#e0e0ff' },
+              grid: { color: 'rgba(0, 255, 255, 0.15)' }
+            },
+            y: {
+              ticks: { color: '#e0e0ff' },
+              grid: { color: 'rgba(255, 0, 255, 0.18)' }
+            }
+          }
+        }
+      });
+
+      if (chartProducto) {
+        chartProducto.destroy();
+      }
+      chartProducto = new Chart(ctxProd, {
+        type: 'bar',
+        data: {
+          labels: porProd.etiquetas,
+          datasets: [{
+            label: 'Ventas',
+            data: porProd.valores,
+            backgroundColor: neonColors,
+            borderColor: '#ff00ff',
+            borderWidth: 1.5,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          plugins: {
+            legend: {
+              labels: { color: '#e0e0ff' }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#e0e0ff' },
+              grid: { color: 'rgba(0, 255, 255, 0.15)' }
+            },
+            y: {
+              ticks: { color: '#e0e0ff' },
+              grid: { color: 'rgba(255, 0, 255, 0.18)' }
+            }
+          }
+        }
+      });
+
+      tablaBody.innerHTML = '';
+      datosFiltrados.forEach(d => {
+        const tr = document.createElement('tr');
+        const tdMes = document.createElement('td');
+        const tdProd = document.createElement('td');
+        const tdVentas = document.createElement('td');
+        tdMes.textContent = d.Mes;
+        tdProd.textContent = d.Producto;
+        tdVentas.textContent = d.Ventas;
+        tr.appendChild(tdMes);
+        tr.appendChild(tdProd);
+        tr.appendChild(tdVentas);
+        tablaBody.appendChild(tr);
+      });
+    }
+
+    selectProducto.addEventListener('change', crearOActualizarCharts);
+    crearOActualizarCharts();
+  </script>
+</body>
+</html>
